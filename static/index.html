@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RegRadar — Veille réglementaire × impact client | Deloitte × Google Cloud</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            bg: '#0B0F14',
+            card: '#131A22',
+            deloitte: '#86BC25',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #0B0F14; color: #E5E7EB; font-family: 'Inter', system-ui, sans-serif; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .slide-in { animation: slideIn 0.25s ease-out; }
+    @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0F14; }
+    ::-webkit-scrollbar-thumb { background: #263241; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#86BC25]/30 selection:text-white">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden items-center gap-3 rounded-2xl border border-[#86BC25]/40 bg-[#131A22] px-5 py-3.5 shadow-2xl shadow-black/60 fade-in">
+    <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#86BC25]/20 text-[#86BC25] text-sm font-bold">✓</span>
+    <span id="toast-msg" class="text-sm font-medium text-white"></span>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0B0F14]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#86BC25]/15 border border-[#86BC25]/40 shadow-inner">
+          <svg class="h-5 w-5 text-[#86BC25]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xl font-extrabold tracking-tight text-white">Reg<span class="text-[#86BC25]">Radar</span></span>
+            <span class="rounded-full border border-slate-700 bg-slate-800/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-300">Deloitte × Google Cloud</span>
+          </div>
+          <p class="text-xs text-slate-400">Veille réglementaire × impact client</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Team filter -->
+        <div class="flex items-center gap-2 rounded-xl border border-slate-800 bg-[#131A22] px-3 py-2">
+          <span class="text-xs font-medium text-slate-400">Équipe :</span>
+          <select id="team-filter" class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer">
+            <option value="" class="bg-[#131A22]">Toutes les équipes</option>
+          </select>
+        </div>
+
+        <!-- Live Analyze CTA -->
+        <button id="btn-open-live" class="inline-flex items-center gap-2 rounded-xl bg-[#86BC25] px-4 py-2 text-xs font-bold text-[#0B0F14] shadow-lg shadow-[#86BC25]/20 transition hover:bg-[#95ce2e] active:scale-[0.98] cursor-pointer">
+          <span>⚡ Analyser un nouveau texte</span>
+        </button>
+
+        <!-- Alert Bell -->
+        <div class="relative">
+          <button id="btn-bell" class="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-800 bg-[#131A22] text-slate-300 transition hover:border-slate-700 hover:text-white cursor-pointer" aria-label="Alertes">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            <span id="bell-badge" class="hidden absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">0</span>
+          </button>
+
+          <!-- Alerts Dropdown -->
+          <div id="alerts-dropdown" class="hidden absolute right-0 mt-2 w-[380px] max-w-[92vw] rounded-2xl border border-slate-800 bg-[#131A22] shadow-2xl shadow-black/70 z-40 overflow-hidden fade-in">
+            <div class="flex items-center justify-between border-b border-slate-800 px-4 py-3">
+              <h3 class="text-sm font-bold text-white">Alertes équipes Deloitte</h3>
+              <span id="alerts-count-label" class="text-xs text-slate-400"></span>
+            </div>
+            <div id="alerts-list" class="max-h-[420px] overflow-y-auto divide-y divide-slate-800/70"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+
+    <!-- 4 KPI Cards -->
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-2xl border border-slate-800/80 bg-[#131A22] p-5 shadow-lg shadow-black/20">
+        <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Textes suivis</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-textes" class="text-3xl font-extrabold text-white">—</span>
+          <span class="rounded-lg bg-slate-800/80 px-2 py-0.5 text-[11px] font-medium text-slate-300">AN &amp; Sénat</span>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-slate-800/80 bg-[#131A22] p-5 shadow-lg shadow-black/20">
+        <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Clients impactés</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-clients" class="text-3xl font-extrabold text-white">—</span>
+          <span class="rounded-lg bg-[#86BC25]/15 px-2 py-0.5 text-[11px] font-semibold text-[#86BC25]">Score ≥ 1</span>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-slate-800/80 bg-[#131A22] p-5 shadow-lg shadow-black/20">
+        <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Exposition totale (amendes)</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-exposition" class="text-2xl font-extrabold text-white">—</span>
+          <span class="rounded-lg bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-400">Max textuel</span>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-slate-800/80 bg-[#131A22] p-5 shadow-lg shadow-black/20">
+        <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Alertes critiques</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-critiques" class="text-3xl font-extrabold text-rose-400">—</span>
+          <span class="rounded-lg bg-rose-500/15 px-2 py-0.5 text-[11px] font-semibold text-rose-400">Score ≥ 4/5</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <div class="flex items-center justify-between border-b border-slate-800/80">
+      <nav class="flex gap-6">
+        <button data-tab="heatmap" class="tab-btn border-b-2 border-[#86BC25] pb-3 text-sm font-semibold text-white transition cursor-pointer">
+          Matrice Clients × Textes
+        </button>
+        <button data-tab="textes" class="tab-btn border-b-2 border-transparent pb-3 text-sm font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer">
+          Textes législatifs
+        </button>
+      </nav>
+      <div class="hidden sm:flex items-center gap-2 pb-2 text-[11px] text-slate-400">
+        <span class="inline-block h-2.5 w-2.5 rounded bg-slate-700"></span> 0 Non concerné
+        <span class="inline-block h-2.5 w-2.5 rounded bg-emerald-600 ml-2"></span> 1
+        <span class="inline-block h-2.5 w-2.5 rounded bg-lime-500 ml-1"></span> 2
+        <span class="inline-block h-2.5 w-2.5 rounded bg-amber-400 ml-1"></span> 3
+        <span class="inline-block h-2.5 w-2.5 rounded bg-orange-500 ml-1"></span> 4
+        <span class="inline-block h-2.5 w-2.5 rounded bg-rose-500 ml-1"></span> 5 Critique
+      </div>
+    </div>
+
+    <!-- Tab: Heatmap -->
+    <section id="view-heatmap" class="rounded-2xl border border-slate-800/80 bg-[#131A22] p-4 sm:p-6 shadow-xl shadow-black/25 overflow-x-auto">
+      <div id="heatmap-container" class="min-w-[780px]"></div>
+    </section>
+
+    <!-- Tab: Textes -->
+    <section id="view-textes" class="hidden grid grid-cols-1 gap-4 md:grid-cols-2"></section>
+
+  </main>
+
+  <!-- Floating Tooltip for Heatmap -->
+  <div id="cell-tooltip" class="pointer-events-none fixed z-50 hidden max-w-xs rounded-xl border border-slate-700 bg-[#0B0F14]/95 px-3.5 py-2.5 text-xs shadow-2xl">
+    <div id="tooltip-title" class="font-bold text-white"></div>
+    <div id="tooltip-body" class="mt-1 text-slate-300 leading-snug"></div>
+  </div>
+
+  <!-- Slide-over Detail Drawer -->
+  <div id="detail-overlay" class="fixed inset-0 z-40 hidden bg-black/60 backdrop-blur-sm">
+    <div class="fixed inset-y-0 right-0 flex w-full max-w-2xl flex-col border-l border-slate-800 bg-[#0B0F14] shadow-2xl slide-in">
+      <div class="flex items-center justify-between border-b border-slate-800 bg-[#131A22] px-6 py-4">
+        <div>
+          <span id="detail-badge-pair" class="text-[11px] font-semibold uppercase tracking-wider text-[#86BC25]"></span>
+          <h2 id="detail-client-name" class="text-lg font-extrabold text-white"></h2>
+        </div>
+        <button id="btn-close-detail" class="rounded-xl border border-slate-800 bg-[#0B0F14] p-2 text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <div id="detail-body" class="flex-1 overflow-y-auto p-6 space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- Live Analysis Modal -->
+  <div id="live-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-3xl rounded-2xl border border-slate-800 bg-[#131A22] p-6 shadow-2xl fade-in">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-[#86BC25]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#86BC25]">
+            ⚡ Pipeline multi-agent ADK en direct
+          </span>
+          <h2 class="mt-2 text-lg font-extrabold text-white">Analyser un texte législatif</h2>
+          <p id="live-subtitle" class="mt-0.5 text-xs text-slate-400"></p>
+        </div>
+        <button id="btn-close-live" class="rounded-xl border border-slate-800 bg-[#0B0F14] p-2 text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#0B0F14] p-3">
+        <select id="live-texte-select" class="flex-1 bg-transparent text-xs font-semibold text-white focus:outline-none"></select>
+        <button id="btn-start-live" class="rounded-xl bg-[#86BC25] px-4 py-2 text-xs font-bold text-[#0B0F14] hover:bg-[#95ce2e] disabled:opacity-50 cursor-pointer">
+          Lancer l'analyse
+        </button>
+      </div>
+
+      <div id="live-agents-grid" class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
+
+      <div id="live-status-banner" class="mt-4 hidden rounded-xl border border-slate-800 bg-[#0B0F14] px-4 py-3 text-xs text-slate-300"></div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      clients: [],
+      textes: [],
+      impacts: [],
+      alertes: [],
+      stats: {},
+      selectedTeam: '',
+      activeTab: 'heatmap',
+      liveRunning: false,
+    };
+
+    const AGENTS = [
+      { id: 'veille', label: '1. Veille', desc: 'Statut & probabilité', model: 'low' },
+      { id: 'traducteur', label: '2. Traducteur', desc: 'Obligations PME/ETI', model: 'high' },
+      { id: 'analyste', label: '3. Analyste', desc: 'Impact business & score', model: 'high' },
+      { id: 'chiffrage', label: '4. Chiffrage', desc: 'Amendes, TJM & CA', model: 'high' },
+      { id: 'critique', label: '5. Critique', desc: 'Audit & fiabilité /10', model: 'high' },
+      { id: 'alerte', label: '6. Alerte', desc: 'Routage équipes Deloitte', model: 'low' },
+    ];
+
+    const fmtEur = (val) => {
+      if (val === null || val === undefined || isNaN(val)) return 'Non précisée';
+      return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(val) + ' €';
+    };
+
+    const escapeHtml = (str) => String(str ?? '').replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+
+    const scoreStyle = (score, hasAnalysis) => {
+      if (!hasAnalysis) return 'border-dashed border-slate-700 bg-[#0B0F14] text-slate-500';
+      switch (Number(score)) {
+        case 0: return 'border-slate-800 bg-slate-800/50 text-slate-400';
+        case 1: return 'border-emerald-700/60 bg-emerald-950/70 text-emerald-300';
+        case 2: return 'border-lime-600/60 bg-lime-950/70 text-lime-300';
+        case 3: return 'border-amber-500/60 bg-amber-950/70 text-amber-300';
+        case 4: return 'border-orange-500/70 bg-orange-950/80 text-orange-300';
+        case 5: return 'border-rose-500/80 bg-rose-950/90 text-rose-300 font-extrabold';
+        default: return 'border-slate-800 bg-slate-800/50 text-slate-400';
+      }
+    };
+
+    const showToast = (msg) => {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      setTimeout(() => { el.classList.add('hidden'); el.classList.remove('flex'); }, 5000);
+    };
+
+    async function fetchAll() {
+      const q = state.selectedTeam ? `?equipe=${encodeURIComponent(state.selectedTeam)}` : '';
+      const [clients, textes, impacts, alertes, stats] = await Promise.all([
+        fetch('/api/clients').then(r => r.json()),
+        fetch('/api/textes').then(r => r.json()),
+        fetch(`/api/impacts${q}`).then(r => r.json()),
+        fetch(`/api/alertes${q}`).then(r => r.json()),
+        fetch(`/api/stats${q}`).then(r => r.json()),
+      ]);
+      state.clients = clients;
+      state.textes = textes;
+      state.impacts = impacts;
+      state.alertes = alertes;
+      state.stats = stats;
+
+      populateTeamFilter();
+      renderKPIs();
+      renderAlerts();
+      renderHeatmap();
+      renderTextes();
+      populateLiveSelect();
+    }
+
+    function populateTeamFilter() {
+      const select = document.getElementById('team-filter');
+      const current = state.selectedTeam;
+      const teams = [...new Set(state.clients.map(c => c.equipe_deloitte?.nom).filter(Boolean))];
+      select.innerHTML = '<option value="" class="bg-[#131A22]">Toutes les équipes</option>' +
+        teams.map(t => `<option value="${escapeHtml(t)}" class="bg-[#131A22]" ${t === current ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
+    }
+
+    function renderKPIs() {
+      document.getElementById('kpi-textes').textContent = state.stats.textes_suivis ?? 0;
+      document.getElementById('kpi-clients').textContent = state.stats.clients_impactes ?? 0;
+      document.getElementById('kpi-exposition').textContent = fmtEur(state.stats.exposition_totale_eur ?? 0);
+      document.getElementById('kpi-critiques').textContent = state.stats.alertes_critiques ?? 0;
+    }
+
+    function renderAlerts() {
+      const unread = state.alertes.filter(a => !a.lue).length;
+      const badge = document.getElementById('bell-badge');
+      badge.textContent = unread;
+      badge.classList.toggle('hidden', unread === 0);
+      document.getElementById('alerts-count-label').textContent = `${unread} non lue(s) / ${state.alertes.length}`;
+
+      const list = document.getElementById('alerts-list');
+      if (!state.alertes.length) {
+        list.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Aucune alerte pour ce filtre.</div>';
+        return;
+      }
+
+      const prioColors = {
+        CRITIQUE: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+        HAUTE: 'bg-orange-500/20 text-orange-300 border-orange-500/40',
+        MOYENNE: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+      };
+
+      list.innerHTML = state.alertes.map(a => `
+        <div class="p-4 transition ${a.lue ? 'opacity-60' : 'bg-slate-900/40'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="rounded-md border px-2 py-0.5 text-[10px] font-bold ${prioColors[a.priorite] || prioColors.MOYENNE}">${escapeHtml(a.priorite)}</span>
+            <span class="text-[11px] font-medium text-slate-400">${escapeHtml(a.equipe)}</span>
+          </div>
+          <p class="mt-2 text-xs font-bold text-white">${escapeHtml(a.client_nom)} — ${escapeHtml(a.titre)}</p>
+          <p class="mt-1 whitespace-pre-line text-xs text-slate-300 leading-relaxed">${escapeHtml(a.message)}</p>
+          <div class="mt-3 flex items-center justify-between gap-2">
+            ${a.flag_independance ? '<span class="text-[10px] font-semibold text-amber-400">⚠️ Audité Deloitte</span>' : '<span></span>'}
+            <button onclick="openAlertDetail('${escapeHtml(a.id)}','${escapeHtml(a.client_id)}','${escapeHtml(a.texte_id)}')" class="rounded-lg bg-[#86BC25]/15 px-3 py-1.5 text-[11px] font-semibold text-[#86BC25] hover:bg-[#86BC25]/25 cursor-pointer">
+              Voir le détail
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function openAlertDetail(alerteId, clientId, texteId) {
+      document.getElementById('alerts-dropdown').classList.add('hidden');
+      await fetch(`/api/alertes/${encodeURIComponent(alerteId)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lue: true }),
+      });
+      await fetchAll();
+      openDetail(clientId, texteId);
+    }
+
+    function renderHeatmap() {
+      const container = document.getElementById('heatmap-container');
+      const visibleClients = state.selectedTeam
+        ? state.clients.filter(c => c.equipe_deloitte?.nom === state.selectedTeam)
+        : state.clients;
+
+      if (!visibleClients.length || !state.textes.length) {
+        container.innerHTML = '<p class="text-sm text-slate-400">Aucune donnée disponible.</p>';
+        return;
+      }
+
+      const impactMap = {};
+      for (const imp of state.impacts) {
+        impactMap[`${imp.client_id}_${imp.texte_id}`] = imp;
+      }
+
+      const cols = state.textes.map(t => `
+        <th class="px-2 pb-4 text-left align-bottom min-w-[140px]">
+          <div class="flex items-center gap-1.5">
+            <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-300">${escapeHtml(t.id)}</span>
+            <span class="rounded px-1.5 py-0.5 text-[10px] font-semibold ${t.source === 'Assemblée nationale' ? 'bg-blue-500/15 text-blue-300' : 'bg-purple-500/15 text-purple-300'}">${t.source === 'Assemblée nationale' ? 'AN' : 'Sénat'}</span>
+            ${t.demo ? '<span class="rounded bg-[#86BC25]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#86BC25]">LIVE</span>' : ''}
+          </div>
+          <div class="mt-1.5 line-clamp-2 text-xs font-semibold text-slate-200 leading-snug" title="${escapeHtml(t.titre)}">${escapeHtml(t.titre)}</div>
+        </th>
+      `).join('');
+
+      const rows = visibleClients.map(c => {
+        const cells = state.textes.map(t => {
+          const imp = impactMap[`${c.id}_${t.id}`];
+          const hasAnalysis = Boolean(imp);
+          const score = imp ? imp.score : null;
+          const cls = scoreStyle(score, hasAnalysis);
+          const tooltipText = hasAnalysis
+            ? (imp.concerne ? imp.impact_reel : 'Non concerné par ce texte')
+            : 'En attente d’analyse en direct';
+          return `
+            <td class="p-1.5">
+              <button
+                onclick="${hasAnalysis ? `openDetail('${escapeHtml(c.id)}','${escapeHtml(t.id)}')` : `openLiveModal('${escapeHtml(t.id)}')`}"
+                data-tt-title="${escapeHtml(c.nom)} × ${escapeHtml(t.id)}"
+                data-tt-score="${hasAnalysis ? `Score ${score}/5` : 'Non analysé'}"
+                data-tt-body="${escapeHtml(tooltipText)}"
+                onmouseenter="showTooltipFromEl(event, this)"
+                onmouseleave="hideTooltip()"
+                class="w-full h-14 rounded-xl border ${cls} flex flex-col items-center justify-center transition hover:scale-[1.03] hover:brightness-110 cursor-pointer">
+                ${hasAnalysis
+                  ? `<span class="text-base font-extrabold">${score}<span class="text-[10px] font-normal opacity-70">/5</span></span>
+                     <span class="text-[10px] opacity-80">${imp.concerne ? (imp.statut === 'traité' ? '✓ Traité' : fmtEur(imp.cout_conformite_eur)) : '—'}</span>`
+                  : `<span class="text-[11px] font-semibold">⚡ Analyser</span>`
+                }
+              </button>
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr class="border-t border-slate-800/60 hover:bg-slate-900/30 transition">
+            <td class="py-3 pr-4 min-w-[220px]">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-white">${escapeHtml(c.nom)}</span>
+                ${c.audite_par_deloitte ? '<span title="Client audité par Deloitte" class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">⚠️ Audit</span>' : ''}
+              </div>
+              <div class="mt-0.5 flex items-center gap-2 text-[11px] text-slate-400">
+                <span class="rounded bg-slate-800 px-1.5 py-0.5 font-medium text-slate-300">${escapeHtml(c.type)}</span>
+                <span>${escapeHtml(c.secteur)} • ${c.ca_meur} M€</span>
+              </div>
+            </td>
+            ${cells}
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <table class="w-full border-collapse">
+          <thead>
+            <tr>
+              <th class="pb-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Client / Secteur</th>
+              ${cols}
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderTextes() {
+      const container = document.getElementById('view-textes');
+      container.innerHTML = state.textes.map(t => {
+        const prob = t.probabilite_adoption || 'Non évaluée';
+        const probColor = prob === 'élevée' ? 'text-[#86BC25] bg-[#86BC25]/15' : prob === 'moyenne' ? 'text-amber-300 bg-amber-500/15' : 'text-slate-300 bg-slate-800';
+        return `
+          <article class="rounded-2xl border border-slate-800/80 bg-[#131A22] p-5 shadow-lg shadow-black/20 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="rounded-lg bg-slate-800 px-2 py-1 text-xs font-bold text-white">${escapeHtml(t.id)}</span>
+                  <span class="rounded-lg px-2 py-1 text-xs font-semibold ${t.source === 'Assemblée nationale' ? 'bg-blue-500/15 text-blue-300' : 'bg-purple-500/15 text-purple-300'}">${escapeHtml(t.source)}</span>
+                  ${t.demo ? '<span class="rounded-lg bg-[#86BC25]/20 px-2 py-1 text-xs font-bold text-[#86BC25]">Texte Démo Live</span>' : ''}
+                </div>
+                <span class="rounded-lg px-2.5 py-1 text-xs font-semibold ${probColor}">Adoption : ${escapeHtml(prob)}</span>
+              </div>
+              <h3 class="mt-3 text-base font-bold text-white leading-snug">${escapeHtml(t.titre)}</h3>
+              <p class="mt-1 text-xs text-slate-400">${escapeHtml(t.type)} • ${escapeHtml(t.statut)} (${escapeHtml(t.date_derniere_etape)})</p>
+              <p class="mt-3 text-xs text-slate-300 leading-relaxed">${escapeHtml(t.resume_3_lignes || 'En attente d’analyse par l’agent Veille.')}</p>
+            </div>
+            <div class="flex items-center justify-between border-t border-slate-800/80 pt-3 text-xs">
+              <span class="font-semibold text-slate-300">${t.analyse_disponible ? `${t.clients_touches} client(s) touché(s)` : 'Non encore analysé'}</span>
+              <div class="flex items-center gap-3">
+                <a href="${escapeHtml(t.url)}" target="_blank" rel="noopener" class="font-semibold text-[#86BC25] hover:underline">Source officielle ↗</a>
+                ${!t.analyse_disponible ? `<button onclick="openLiveModal('${escapeHtml(t.id)}')" class="rounded-lg bg-[#86BC25] px-3 py-1 font-bold text-[#0B0F14] cursor-pointer">⚡ Analyser</button>` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function showTooltipFromEl(evt, el) {
+      showTooltip(evt, el.dataset.ttTitle || '', el.dataset.ttScore || '', el.dataset.ttBody || '');
+    }
+
+    function showTooltip(evt, title, scoreLabel, body) {
+      const tt = document.getElementById('cell-tooltip');
+      document.getElementById('tooltip-title').textContent = `${title} — ${scoreLabel}`;
+      document.getElementById('tooltip-body').textContent = body;
+      tt.classList.remove('hidden');
+      tt.style.left = Math.min(evt.clientX + 14, window.innerWidth - 340) + 'px';
+      tt.style.top = Math.min(evt.clientY + 14, window.innerHeight - 120) + 'px';
+    }
+
+    function hideTooltip() {
+      document.getElementById('cell-tooltip').classList.add('hidden');
+    }
+
+    function openDetail(clientId, texteId) {
+      const client = state.clients.find(c => c.id === clientId);
+      const texte = state.textes.find(t => t.id === texteId);
+      const imp = state.impacts.find(i => i.client_id === clientId && i.texte_id === texteId);
+      if (!client || !texte || !imp) return;
+
+      document.getElementById('detail-badge-pair').textContent = `${texte.id} • ${texte.source} • ${client.equipe_deloitte?.nom || ''}`;
+      document.getElementById('detail-client-name').textContent = client.nom;
+
+      const dots = Array.from({ length: 5 }, (_, idx) =>
+        `<span class="inline-block h-3.5 w-3.5 rounded-full ${idx < imp.score ? 'bg-[#86BC25]' : 'bg-slate-700'}"></span>`
+      ).join('');
+
+      const refsHtml = (imp.references && imp.references.length)
+        ? imp.references.map(r => `<span class="rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1 text-xs font-medium text-slate-200">${escapeHtml(r)}</span>`).join('')
+        : '<span class="text-xs text-slate-400">Aucune obligation directe retenue</span>';
+
+      const pointsValider = (imp.points_a_valider && imp.points_a_valider.length)
+        ? `<ul class="mt-2 list-disc pl-5 space-y-1 text-xs text-slate-300">${imp.points_a_valider.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul>`
+        : '<p class="mt-1 text-xs text-slate-400">Aucun point bloquant relevé.</p>';
+
+      document.getElementById('detail-body').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-[#131A22] p-4">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="rounded-lg bg-slate-800 px-2.5 py-1 font-bold text-white">${escapeHtml(client.type)}</span>
+            <span class="rounded-lg bg-slate-800/70 px-2.5 py-1 text-slate-300">${escapeHtml(client.secteur)}</span>
+            <span class="rounded-lg bg-slate-800/70 px-2.5 py-1 text-slate-300">CA : ${client.ca_meur} M€ (${client.effectif} sal.)</span>
+          </div>
+          ${client.audite_par_deloitte ? '<span class="rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-300">⚠️ Indépendance (Client audité Deloitte)</span>' : ''}
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-[#131A22] p-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Score d'impact</p>
+              <div class="mt-1.5 flex items-center gap-3">
+                <div class="flex items-center gap-1.5">${dots}</div>
+                <span class="text-2xl font-extrabold text-white">${imp.score}<span class="text-sm text-slate-400">/5</span></span>
+              </div>
+            </div>
+            <span class="rounded-full border border-slate-700 px-3 py-1 text-xs font-semibold text-slate-300">Statut : ${escapeHtml(imp.statut)}</span>
+          </div>
+          <p class="mt-3 text-sm text-slate-200 leading-relaxed">${escapeHtml(imp.justification_score)}</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-[#131A22] p-5 space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#86BC25]">Ce que dit la loi, concrètement</h3>
+          <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(imp.traduction_concrete)}</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-[#131A22] p-5 space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#86BC25]">Impact réel sur votre business</h3>
+          <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(imp.impact_reel)}</p>
+          <div class="pt-2 flex flex-wrap gap-2 text-xs">
+            <span class="rounded-lg bg-slate-800 px-2.5 py-1 text-slate-300">Ligne touchée : <strong class="text-white">${escapeHtml(imp.ligne_business_touchee)}</strong></span>
+            <span class="rounded-lg bg-slate-800 px-2.5 py-1 text-slate-300">Part du CA : <strong class="text-white">${imp.pct_ca_expose ?? 0} %</strong></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="rounded-2xl border border-slate-800 bg-[#131A22] p-4">
+            <p class="text-[11px] font-medium uppercase text-slate-400">Amende max</p>
+            <p class="mt-1 text-lg font-extrabold text-white">${fmtEur(imp.amende_max_eur)}</p>
+            <details class="mt-2 text-[11px] text-slate-400">
+              <summary class="cursor-pointer text-[#86BC25] hover:underline">Détail du calcul</summary>
+              <p class="mt-1 leading-relaxed">${escapeHtml(imp.calcul_amende)}</p>
+            </details>
+          </div>
+          <div class="rounded-2xl border border-slate-800 bg-[#131A22] p-4">
+            <p class="text-[11px] font-medium uppercase text-slate-400">Coût conformité</p>
+            <p class="mt-1 text-lg font-extrabold text-white">${fmtEur(imp.cout_conformite_eur)}</p>
+            <p class="mt-2 text-[11px] text-slate-400">${escapeHtml(imp.calcul_cout || 'Grille TJM 1 200 €')}</p>
+          </div>
+          <div class="rounded-2xl border border-slate-800 bg-[#131A22] p-4">
+            <p class="text-[11px] font-medium uppercase text-slate-400">CA exposé</p>
+            <p class="mt-1 text-lg font-extrabold text-white">${fmtEur(imp.ca_expose_eur)}</p>
+            <p class="mt-2 text-[11px] text-slate-400">Échéance : ${escapeHtml(imp.echeance || 'Non déterminée')} ${imp.urgence_mois !== null && imp.urgence_mois !== undefined ? `(${imp.urgence_mois} mois)` : ''}</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-[#131A22] p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Articles cités</h3>
+            <a href="${escapeHtml(texte.url)}" target="_blank" rel="noopener" class="text-xs font-semibold text-[#86BC25] hover:underline">Voir le texte officiel ↗</a>
+          </div>
+          <div class="flex flex-wrap gap-2">${refsHtml}</div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-[#131A22] p-5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Avis de l'agent Critique</h3>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="rounded bg-slate-800 px-2 py-0.5 text-slate-300">Confiance : <strong class="text-white">${escapeHtml(imp.confiance)}</strong></span>
+              <span class="rounded bg-[#86BC25]/20 px-2 py-0.5 font-bold text-[#86BC25]">Fiabilité : ${imp.score_fiabilite_10}/10</span>
+            </div>
+          </div>
+          ${pointsValider}
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button onclick="updateImpactStatus('${escapeHtml(imp.id)}','vu','${escapeHtml(clientId)}','${escapeHtml(texteId)}')" class="rounded-xl border border-slate-700 bg-[#131A22] px-4 py-2.5 text-xs font-bold text-white hover:border-slate-500 cursor-pointer">
+            Marquer comme vu
+          </button>
+          <button onclick="updateImpactStatus('${escapeHtml(imp.id)}','traité','${escapeHtml(clientId)}','${escapeHtml(texteId)}')" class="rounded-xl bg-[#86BC25] px-4 py-2.5 text-xs font-bold text-[#0B0F14] hover:bg-[#95ce2e] cursor-pointer">
+            ✓ Traité
+          </button>
+        </div>
+      `;
+
+      document.getElementById('detail-overlay').classList.remove('hidden');
+    }
+
+    async function updateImpactStatus(impactId, statut, clientId, texteId) {
+      await fetch(`/api/impacts/${encodeURIComponent(impactId)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ statut }),
+      });
+      await fetchAll();
+      openDetail(clientId, texteId);
+      showToast(`Impact marqué comme "${statut}"`);
+    }
+
+    function populateLiveSelect() {
+      const sel = document.getElementById('live-texte-select');
+      const sorted = [...state.textes].sort((a, b) => (b.demo ? 1 : 0) - (a.demo ? 1 : 0));
+      sel.innerHTML = sorted.map(t =>
+        `<option value="${escapeHtml(t.id)}" class="bg-[#131A22]">${t.id} — ${escapeHtml(t.titre)} ${t.demo ? '(Texte Démo)' : ''}</option>`
+      ).join('');
+      const demo = state.textes.find(t => t.demo);
+      if (demo) {
+        sel.value = demo.id;
+        document.getElementById('live-subtitle').textContent = `Texte sélectionné : ${demo.titre}`;
+      }
+    }
+
+    function renderAgentCards(statuses = {}) {
+      const grid = document.getElementById('live-agents-grid');
+      grid.innerHTML = AGENTS.map(a => {
+        const st = statuses[a.id] || 'idle';
+        let icon = '<span class="h-2.5 w-2.5 rounded-full bg-slate-700"></span>';
+        let border = 'border-slate-800 bg-[#0B0F14] opacity-70';
+        if (st === 'en_cours') {
+          icon = '<span class="h-4 w-4 animate-spin rounded-full border-2 border-[#86BC25] border-t-transparent"></span>';
+          border = 'border-[#86BC25] bg-[#86BC25]/10 shadow-lg shadow-[#86BC25]/10';
+        } else if (st === 'termine') {
+          icon = '<span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#86BC25] text-[11px] font-extrabold text-[#0B0F14]">✓</span>';
+          border = 'border-[#86BC25]/50 bg-[#0B0F14]';
+        }
+        return `
+          <div class="rounded-xl border ${border} p-3.5 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white">${a.label}</span>
+              ${icon}
+            </div>
+            <p class="mt-1 text-[11px] text-slate-400">${a.desc}</p>
+            <span class="mt-2 inline-block rounded bg-slate-800/80 px-1.5 py-0.5 text-[10px] text-slate-400">thinking: ${a.model}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openLiveModal(texteId = null) {
+      if (texteId) {
+        document.getElementById('live-texte-select').value = texteId;
+      }
+      renderAgentCards({});
+      document.getElementById('live-status-banner').classList.add('hidden');
+      const modal = document.getElementById('live-overlay');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function startLiveAnalysis() {
+      if (state.liveRunning) return;
+      const texteId = document.getElementById('live-texte-select').value;
+      if (!texteId) return;
+
+      state.liveRunning = true;
+      const btn = document.getElementById('btn-start-live');
+      btn.disabled = true;
+      btn.textContent = 'Analyse en cours...';
+
+      const banner = document.getElementById('live-status-banner');
+      banner.classList.remove('hidden');
+      banner.textContent = `Exécution séquentielle des 6 agents ADK sur ${texteId}...`;
+
+      const agentStatuses = {};
+      renderAgentCards(agentStatuses);
+
+      const es = new EventSource(`/api/analyse/${encodeURIComponent(texteId)}/stream`);
+      es.onmessage = async (evt) => {
+        const data = JSON.parse(evt.data);
+        if (data.agent && data.statut) {
+          agentStatuses[data.agent] = data.statut;
+          renderAgentCards(agentStatuses);
+        }
+        if (data.done) {
+          es.close();
+          state.liveRunning = false;
+          btn.disabled = false;
+          btn.textContent = "Lancer l'analyse";
+          if (data.error) {
+            banner.innerHTML = `<span class="text-rose-400 font-semibold">Erreur : ${escapeHtml(data.error)}</span>`;
+            return;
+          }
+          banner.innerHTML = `<span class="text-[#86BC25] font-semibold">Analyse terminée : ${data.clients_concernes} client(s) concerné(s), ${data.alertes_count} alerte(s) envoyée(s).</span>`;
+          await fetchAll();
+          showToast(`${data.alertes_count} nouvelles alertes envoyées aux équipes`);
+        }
+      };
+      es.onerror = () => {
+        es.close();
+        state.liveRunning = false;
+        btn.disabled = false;
+        btn.textContent = "Lancer l'analyse";
+        banner.innerHTML = `<span class="text-rose-400 font-semibold">Connexion SSE interrompue.</span>`;
+      };
+    }
+
+    // Event listeners
+    document.getElementById('team-filter').addEventListener('change', (e) => {
+      state.selectedTeam = e.target.value;
+      fetchAll();
+    });
+
+    document.getElementById('btn-bell').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('alerts-dropdown').classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('alerts-dropdown');
+      if (!dd.contains(e.target) && e.target.id !== 'btn-bell') {
+        dd.classList.add('hidden');
+      }
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        state.activeTab = tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          const active = b.dataset.tab === tab;
+          b.classList.toggle('border-[#86BC25]', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('border-transparent', !active);
+          b.classList.toggle('text-slate-400', !active);
+        });
+        document.getElementById('view-heatmap').classList.toggle('hidden', tab !== 'heatmap');
+        document.getElementById('view-textes').classList.toggle('hidden', tab !== 'textes');
+      });
+    });
+
+    document.getElementById('btn-close-detail').addEventListener('click', () => {
+      document.getElementById('detail-overlay').classList.add('hidden');
+    });
+    document.getElementById('detail-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'detail-overlay') e.target.classList.add('hidden');
+    });
+
+    document.getElementById('btn-open-live').addEventListener('click', () => openLiveModal());
+    document.getElementById('btn-close-live').addEventListener('click', () => {
+      const modal = document.getElementById('live-overlay');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+    document.getElementById('btn-start-live').addEventListener('click', startLiveAnalysis);
+
+    fetchAll();
+  </script>
+</body>
+</html>

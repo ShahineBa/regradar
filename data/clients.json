@@ -1,0 +1,235 @@
+[
+ {
+  "id": "C01",
+  "nom": "TransAlpes Logistique",
+  "type": "ETI",
+  "secteur": "Transport routier et logistique",
+  "effectif": 1250,
+  "ca_meur": 310,
+  "sites": [
+   "Lyon",
+   "Grenoble",
+   "Marseille",
+   "Turin (IT)"
+  ],
+  "business_model": {
+   "Transport de marchandises B2B": 65,
+   "Entreposage et préparation de commandes": 25,
+   "Location de flotte": 10
+  },
+  "activites_sensibles": [
+   "Flotte de 900 poids lourds diesel",
+   "Travail de nuit",
+   "Sous-traitance de chauffeurs",
+   "Données de géolocalisation des salariés"
+  ],
+  "audite_par_deloitte": false,
+  "equipe_deloitte": {
+   "nom": "Équipe Industrie & Mobilité",
+   "associe": "Associé Mobilité",
+   "email": "mobilite@regradar.demo"
+  }
+ },
+ {
+  "id": "C02",
+  "nom": "Fromageries Vercors",
+  "type": "PME",
+  "secteur": "Agroalimentaire",
+  "effectif": 180,
+  "ca_meur": 42,
+  "sites": [
+   "Villard-de-Lans",
+   "Grenoble"
+  ],
+  "business_model": {
+   "Vente à la grande distribution": 70,
+   "Export UE": 20,
+   "Vente directe et e-shop": 10
+  },
+  "activites_sensibles": [
+   "Emballages plastiques",
+   "Étiquetage nutritionnel",
+   "Lait cru et sécurité sanitaire",
+   "Négociations commerciales annuelles avec la grande distribution"
+  ],
+  "audite_par_deloitte": false,
+  "equipe_deloitte": {
+   "nom": "Équipe Consumer & Retail",
+   "associe": "Associé Consumer",
+   "email": "consumer@regradar.demo"
+  }
+ },
+ {
+  "id": "C03",
+  "nom": "TalentFlow",
+  "type": "PME",
+  "secteur": "Logiciel SaaS RH",
+  "effectif": 120,
+  "ca_meur": 18,
+  "sites": [
+   "Paris",
+   "Nantes"
+  ],
+  "business_model": {
+   "Abonnements SaaS recrutement": 75,
+   "Module de tri de CV par IA": 15,
+   "Services d'intégration": 10
+  },
+  "activites_sensibles": [
+   "IA de tri et classement de candidats",
+   "Données personnelles de candidats",
+   "Hébergement cloud hors UE pour une partie des données"
+  ],
+  "audite_par_deloitte": false,
+  "equipe_deloitte": {
+   "nom": "Équipe Tech & Data",
+   "associe": "Associé Tech",
+   "email": "tech@regradar.demo"
+  }
+ },
+ {
+  "id": "C04",
+  "nom": "BatiSud Construction",
+  "type": "ETI",
+  "secteur": "BTP",
+  "effectif": 2100,
+  "ca_meur": 520,
+  "sites": [
+   "Montpellier",
+   "Toulouse",
+   "Nîmes",
+   "Perpignan"
+  ],
+  "business_model": {
+   "Construction de logements neufs": 50,
+   "Rénovation énergétique": 30,
+   "Marchés publics d'infrastructures": 20
+  },
+  "activites_sensibles": [
+   "Chantiers et sécurité des travailleurs",
+   "Sous-traitance en cascade",
+   "Normes énergétiques des bâtiments",
+   "Réponse aux marchés publics"
+  ],
+  "audite_par_deloitte": true,
+  "equipe_deloitte": {
+   "nom": "Équipe Real Estate & Construction",
+   "associe": "Associé Immobilier",
+   "email": "immobilier@regradar.demo"
+  }
+ },
+ {
+  "id": "C05",
+  "nom": "ModeVerte",
+  "type": "PME",
+  "secteur": "E-commerce textile",
+  "effectif": 65,
+  "ca_meur": 22,
+  "sites": [
+   "Roubaix"
+  ],
+  "business_model": {
+   "Vente en ligne de vêtements": 80,
+   "Marketplace de seconde main": 15,
+   "Abonnement fidélité": 5
+  },
+  "activites_sensibles": [
+   "Fast fashion importée d'Asie",
+   "Publicité en ligne et influenceurs",
+   "Livraison et retours gratuits",
+   "Cookies et données clients"
+  ],
+  "audite_par_deloitte": false,
+  "equipe_deloitte": {
+   "nom": "Équipe Consumer & Retail",
+   "associe": "Associé Consumer",
+   "email": "consumer@regradar.demo"
+  }
+ },
+ {
+  "id": "C06",
+  "nom": "Solaris Énergies",
+  "type": "PME",
+  "secteur": "Énergies renouvelables",
+  "effectif": 210,
+  "ca_meur": 48,
+  "sites": [
+   "Bordeaux",
+   "Pau"
+  ],
+  "business_model": {
+   "Vente d'électricité solaire": 55,
+   "Installation de panneaux pour les entreprises": 35,
+   "Maintenance": 10
+  },
+  "activites_sensibles": [
+   "Projets sur terrains agricoles",
+   "Subventions et tarifs de rachat",
+   "Autorisations environnementales",
+   "Raccordement au réseau"
+  ],
+  "audite_par_deloitte": false,
+  "equipe_deloitte": {
+   "nom": "Équipe Énergie & Ressources",
+   "associe": "Associé Énergie",
+   "email": "energie@regradar.demo"
+  }
+ },
+ {
+  "id": "C07",
+  "nom": "MedAxis",
+  "type": "ETI",
+  "secteur": "Dispositifs médicaux",
+  "effectif": 680,
+  "ca_meur": 140,
+  "sites": [
+   "Besançon",
+   "Strasbourg"
+  ],
+  "business_model": {
+   "Vente de dispositifs aux hôpitaux": 60,
+   "Logiciels de suivi patient": 25,
+   "Maintenance et formation": 15
+  },
+  "activites_sensibles": [
+   "Données de santé",
+   "Marchés publics hospitaliers",
+   "Cybersécurité des logiciels médicaux",
+   "IA d'aide au diagnostic"
+  ],
+  "audite_par_deloitte": true,
+  "equipe_deloitte": {
+   "nom": "Équipe Santé & Sciences de la vie",
+   "associe": "Associé Santé",
+   "email": "sante@regradar.demo"
+  }
+ },
+ {
+  "id": "C08",
+  "nom": "PayNest",
+  "type": "PME",
+  "secteur": "Fintech paiement",
+  "effectif": 95,
+  "ca_meur": 15,
+  "sites": [
+   "Paris"
+  ],
+  "business_model": {
+   "Commissions sur paiements": 70,
+   "Paiement fractionné pour e-commerçants": 20,
+   "Abonnements API": 10
+  },
+  "activites_sensibles": [
+   "Crédit à la consommation (paiement fractionné)",
+   "Lutte anti-blanchiment",
+   "Prestataires cloud critiques",
+   "Fraude et cybersécurité"
+  ],
+  "audite_par_deloitte": false,
+  "equipe_deloitte": {
+   "nom": "Équipe Financial Services",
+   "associe": "Associé Banque",
+   "email": "fs@regradar.demo"
+  }
+ }
+]
